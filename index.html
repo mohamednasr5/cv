@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>AI Resume Builder Pro</title>
+    <!-- خطوط جوجل -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;900&family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <!-- مكتبة الأيقونات -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <style>
+        :root {
+            --primary: #1e293b;
+            --accent: #2563eb;
+            --bg: #f8fafc;
+            --surface: #ffffff;
+            --border: #e2e8f0;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --ats-bg: #ecfdf5;
+            --ats-text: #059669;
+            --heart-color: #ef4444;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; outline: none; }
+        
+        body {
+            font-family: 'Cairo', sans-serif;
+            background: var(--bg);
+            color: var(--text-main);
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden; /* منع السكرول في الجسم الرئيسي */
+        }
+
+        body.lang-en { font-family: 'Inter', sans-serif; }
+
+        /* --- Header --- */
+        header {
+            background: var(--surface);
+            border-bottom: 1px solid var(--border);
+            padding: 0.8rem 1.5rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            height: 70px;
+            z-index: 50;
+            box-shadow: 0 1px 3px rgba(0,0,0,0.05);
+        }
+
+        .brand { font-weight: 800; font-size: 1.3rem; color: var(--primary); display: flex; align-items: center; gap: 0.6rem; }
+        .brand i { color: var(--accent); }
+        
+        .actions { display: flex; gap: 0.8rem; align-items: center; }
+
+        button {
+            cursor: pointer;
+            padding: 0.6rem 1.1rem;
+            border-radius: 6px;
+            border: 1px solid var(--border);
+            font-family: inherit;
+            font-weight: 600;
+            font-size: 0.9rem;
+            transition: all 0.2s ease;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            background: var(--surface);
+            color: var(--text-main);
+        }
+
+        button:hover { background: #f1f5f9; border-color: #cbd5e1; }
+        
+        .btn-primary { 
+            background: var(--primary); 
+            color: white; 
+            border-color: var(--primary);
+            box-shadow: 0 4px 6px rgba(30, 41, 59, 0.2);
+        }
+        .btn-primary:hover { background: #0f172a; transform: translateY(-1px); }
+
+        .btn-ai { 
+            background: var(--accent); 
+            color: white; 
+            border-color: var(--accent);
+            box-shadow: 0 4px 6px rgba(37, 99, 235, 0.2);
+        }
+        .btn-ai:hover { background: #1d4ed8; transform: translateY(-1px); }
+
+        .micro-ai-btn {
+            font-size: 0.75rem;
+            background: var(--ats-bg);
+            color: var(--ats-text);
+            border: 1px solid #6ee7b7;
+            border-radius: 4px;
+            padding: 4px 8px;
+            margin-top: 6px;
+            width: fit-content;
+            display: flex;
+            align-items: center;
+            gap: 4px;
+        }
+        .micro-ai-btn:hover { background: #d1fae5; }
+
+        /* --- Main Layout --- */
+        main { display: flex; flex: 1; overflow: hidden; }
+
+        /* --- Sidebar (Editor) --- */
+        aside {
+            width: 420px;
+            background: var(--surface);
+            border-left: 1px solid var(--border);
+            overflow-y: auto; /* السكرول فقط داخل القائمة الجانبية */
+            display: flex;
+            flex-direction: column;
+            flex-shrink: 0;
+        }
+        html[dir="ltr"] aside { border-left: none; border-right: 1px solid var(--border); }
+
+        .sidebar-content { padding: 1.5rem; padding-bottom: 120px; }
+
+        /* Footer Credit Style (The Beating Heart) */
+        .dev-credit {
+            text-align: center;
+            padding: 1.5rem 0;
+            border-top: 1px solid var(--border);
+            margin-top: auto;
+            background: #fff;
+            position: sticky;
+            bottom: 0;
+        }
+        
+        .heart-beat {
+            color: var(--heart-color);
+            animation: beat 1s infinite;
+            display: inline-block;
+            margin-left: 5px;
+        }
+
+        .dev-link {
+            color: var(--primary);
+            text-decoration: none;
+            font-weight: 700;
+            position: relative;
+        }
+        
+        .dev-link:hover {
+            color: var(--accent);
+            text-decoration: underline;
+        }
+
+        @keyframes beat {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        .section-header { 
+            font-size: 0.85rem; 
+            font-weight: 700; 
+            color: var(--text-muted); 
+            margin: 1.5rem 0 0.8rem; 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px; 
+            border-bottom: 2px solid var(--bg);
+            padding-bottom: 5px;
+        }
+
+        .form-group { margin-bottom: 1rem; }
+        label { display: block; font-size: 0.85rem; font-weight: 600; margin-bottom: 0.4rem; color: var(--text-main); }
+        
+        input, textarea {
+            width: 100%;
+            padding: 0.65rem 0.75rem;
+            border: 1px solid var(--border);
+            border-radius: 6px;
+            font-family: inherit;
+            font-size: 0.9rem;
+            transition: border 0.2s;
+            background: #f8fafc;
+        }
+        input:focus, textarea:focus { 
+            background: white;
+            border-color: var(--accent); 
+            box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.05); 
+        }
+        textarea { resize: vertical; min-height: 80px; line-height: 1.6; }
+
+        .card { 
+            background: #f1f5f9; 
+            border: 1px solid var(--border); 
+            padding: 1rem; 
+            border-radius: 8px; 
+            margin-bottom: 1rem; 
+            position: relative; 
+            transition: all 0.2s;
+        }
+        .card:hover { border-color: #cbd5e1; box-shadow: 0 2px 4px rgba(0,0,0,0.02); }
+
+        .remove-card { 
+            position: absolute; 
+            top: 10px; 
+            left: 10px; 
+            color: #ef4444; 
+            background: rgba(255,255,255,0.8); 
+            border: 1px solid #fee2e2;
+            width: 28px; height: 28px;
+            border-radius: 50%;
+            display: flex; align-items: center; justify-content: center;
+            font-size: 0.8rem;
+        }
+        html[dir="ltr"] .remove-card { left: auto; right: 10px; }
+
+        /* --- Preview Area --- */
+        .preview-container {
+            flex: 1;
+            background: #94a3b8;
+            overflow-y: auto;
+            display: flex;
+            justify-content: center;
+            padding: 3rem;
+        }
+
+        /* The A4 Paper */
+        #resume-paper {
+            background: white;
+            /* A4 Dimensions */
+            width: 210mm;
+            min-height: 297mm; 
+            box-shadow: 0 20px 50px rgba(0,0,0,0.15);
+            padding: 50px 60px; /* Professional Margins */
+            color: #1e293b;
+            transform-origin: top center;
+            position: relative;
+            box-sizing: border-box;
+            /* Fix for hidden overflow */
+            overflow: visible; 
+        }
+
+        /* --- Professional Resume Styles --- */
+        .cv-header { 
+            border-bottom: 2px solid #1e293b; 
+            padding-bottom: 25px; 
+            margin-bottom: 30px; 
+            display: flex; 
+            gap: 25px; 
+            align-items: flex-start; 
+        }
+        
+        .cv-photo { 
+            width: 100px; 
+            height: 100px; 
+            border-radius: 50%; 
+            object-fit: cover; 
+            background: #e2e8f0; 
+            border: 2px solid #1e293b; 
+            flex-shrink: 0; 
+        }
+        
+        .cv-name { 
+            font-size: 28px; 
+            font-weight: 900; 
+            letter-spacing: -0.5px; 
+            text-transform: uppercase; 
+            margin-bottom: 6px; 
+            line-height: 1.2; 
+            color: #0f172a;
+        }
+        
+        .cv-title { 
+            font-size: 16px; 
+            font-weight: 700; 
+            color: #64748b; 
+            margin-bottom: 12px; 
+            text-transform: uppercase; 
+            letter-spacing: 0.5px;
+        }
+        
+        .cv-meta { 
+            display: flex; 
+            flex-wrap: wrap; 
+            gap: 16px; 
+            font-size: 14px; 
+            color: #334155; 
+        }
+        .cv-meta span { display: flex; align-items: center; gap: 8px; }
+        .cv-meta i { color: #64748b; width: 16px; text-align: center; }
+
+        .cv-block { margin-bottom: 30px; }
+        
+        .cv-block-title { 
+            font-size: 15px; 
+            font-weight: 900; 
+            text-transform: uppercase; 
+            border-bottom: 1px solid #e2e8f0; 
+            margin-bottom: 15px; 
+            padding-bottom: 6px; 
+            color: #0f172a; 
+            letter-spacing: 1px;
+        }
+        
+        .cv-entry { margin-bottom: 18px; }
+        .cv-entry:last-child { margin-bottom: 0; }
+        
+        .cv-entry-head { 
+            display: flex; 
+            justify-content: space-between; 
+            font-weight: 700; 
+            font-size: 16px; 
+            color: #334155; 
+        }
+        
+        .cv-entry-sub { 
+            display: flex; 
+            justify-content: space-between; 
+            font-size: 14px; 
+            font-weight: 500; 
+            color: #64748b; 
+            margin-bottom: 8px; 
+            font-style: normal;
+        }
+        
+        .cv-text { 
+            font-size: 14px; 
+            line-height: 1.7; 
+            color: #334155; 
+            text-align: justify; 
+        }
+        
+        /* Professional List Styling */
+        .cv-text ul { 
+            list-style-type: disc; 
+            padding-inline-start: 18px; 
+            margin: 6px 0 0 0; 
+        }
+        .cv-text li { 
+            margin-bottom: 6px; 
+            padding-left: 4px; 
+        }
+        
+        .cv-skills { display: flex; flex-wrap: wrap; gap: 10px; }
+        
+        .skill-pill { 
+            font-size: 13px; 
+            font-weight: 600; 
+            background: #f1f5f9; 
+            padding: 5px 12px; 
+            border-radius: 4px; 
+            border: 1px solid #e2e8f0; 
+            color: #334155;
+        }
+        
+        /* ATS Highlight */
+        .ats-highlight { 
+            background-color: var(--ats-bg); 
+            color: var(--ats-text); 
+            font-weight: 700; 
+            border-radius: 3px; 
+            padding: 0 2px;
+        }
+
+        /* --- Toast Notification --- */
+        #toast { 
+            position: fixed; 
+            bottom: 30px; 
+            left: 50%; 
+            transform: translateX(-50%) translateY(20px) scale(0.9); 
+            background: #0f172a; 
+            color: white; 
+            padding: 14px 28px; 
+            border-radius: 8px; 
+            z-index: 100; 
+            transition: all 0.3s cubic-bezier(0.175, 0.885, 0.32, 1.275); 
+            font-size: 0.9rem; 
+            font-weight: 500;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2); 
+            display: flex; 
+            align-items: center; 
+            gap: 10px; 
+            opacity: 0;
+        }
+        #toast.show { opacity: 1; transform: translateX(-50%) translateY(0) scale(1); }
+        #toast.error { background: #dc2626; }
+        #toast.success { background: #059669; }
+
+        /* --- PRINT / PDF CSS (FIXED SCROLLBARS) --- */
+        @media print {
+            @page { 
+                size: A4; 
+                margin: 0; 
+            }
+            body { 
+                height: auto; 
+                background: white; 
+                overflow: visible !important; /* Important */
+                width: 100%;
+                -webkit-print-color-adjust: exact; 
+                print-color-adjust: exact; 
+            }
+            header, aside, #toast { display: none !important; }
+            main { 
+                display: block; 
+                height: auto; 
+                overflow: visible !important;
+            }
+            .preview-container { 
+                display: block; 
+                padding: 0; 
+                margin: 0; 
+                background: white; 
+                overflow: visible !important;
+            }
+            #resume-paper { 
+                box-shadow: none !important; 
+                width: 100% !important; 
+                margin: 0 !important; 
+                padding: 50px 60px !important; 
+                min-height: auto !important; 
+                transform: none !important;
+                overflow: visible !important; /* No scrollbars */
+                page-break-after: always;
+            }
+            /* Force correct colors */
+            .ats-highlight { -webkit-print-color-adjust: exact; print-color-adjust: exact; background-color: var(--ats-bg) !important; }
+        }
+
+        /* Responsive for Mobile */
+        @media (max-width: 900px) {
+            body { overflow: auto; }
+            main { flex-direction: column-reverse; }
+            aside { width: 100%; height: auto; border-left: none; border-top:1px solid var(--border); }
+            .preview-container { padding: 1rem; height: 600px; }
+            #resume-paper { transform: scale(0.55); transform-origin: top center; margin-bottom: -40%; }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="brand">
+            <i class="fa-solid fa-file-signature"></i>
+            <span>AI Resume Pro</span>
+        </div>
+        <div class="actions">
+            <button onclick="toggleLanguageAndTranslate()">
+                <i class="fa-solid fa-globe"></i> <span id="langText">English</span>
+            </button>
+            <button onclick="loadDemo()">
+                <i class="fa-solid fa-bolt"></i> تجريبي
+            </button>
+            <button class="btn-ai" onclick="runFullAI()">
+                <i class="fa-solid fa-wand-magic-sparkles"></i> تحسين شامل
+            </button>
+            <button class="btn-primary" onclick="exportPDF()">
+                <i class="fa-solid fa-print"></i> PDF / طباعة
+            </button>
+        </div>
+    </header>
+
+    <main>
+        <!-- Editor Panel -->
+        <aside>
+            <div class="sidebar-content">
+                <div style="background: #f0fdf4; border: 1px solid #86efac; padding: 1rem; border-radius: 8px; margin-bottom: 1.5rem;">
+                    <label style="color: #166534; font-weight:700;">وصف الوظيفة (للتحليل)</label>
+                    <textarea id="jobDesc" placeholder="الصف إعلان الوظيفة هنا..."></textarea>
+                    <small style="color: #4b5563; font-size: 0.75rem; display:block; margin-top:4px;">يستخدم الذكاء الاصطناعي هذا النص لاستخراج الكلمات المفتاحية وتحسين المحتوى.</small>
+                </div>
+
+                <!-- Personal Info -->
+                <div class="section-header">المعلومات الشخصية</div>
+                <div class="form-group">
+                    <label>الصورة الشخصية</label>
+                    <input type="file" id="photoInput" accept="image/*" onchange="updatePhoto(this)">
+                </div>
+                <div class="form-group"><input type="text" id="fullName" placeholder="الاسم الكامل" oninput="render()"></div>
+                <div class="form-group"><input type="text" id="jobTitle" placeholder="المسمى الوظيفي" oninput="render()"></div>
+                <div class="form-group"><input type="email" id="email" placeholder="البريد الإلكتروني" oninput="render()"></div>
+                <div class="form-group"><input type="text" id="phone" placeholder="رقم الهاتف" oninput="render()"></div>
+                <div class="form-group"><input type="text" id="location" placeholder="العنوان" oninput="render()"></div>
+                
+                <!-- Summary -->
+                <div class="section-header">الملخص المهني</div>
+                <div class="form-group">
+                    <textarea id="summary" placeholder="اكتب نبذة مختصرة..." oninput="render()" style="height: 100px;"></textarea>
+                    <button class="micro-ai-btn" onclick="enhanceField('summary', 'Professional Summary')"><i class="fa-solid fa-sparkles"></i> تحسين</button>
+                </div>
+
+                <!-- Experience -->
+                <div class="section-header">الخبرات العملية</div>
+                <div id="expContainer"></div>
+                <button onclick="addExp()" style="width:100%; justify-content:center; border: 1px dashed #cbd5e1; background:transparent;">+ إضافة خبرة</button>
+
+                <!-- Education -->
+                <div class="section-header">التعليم</div>
+                <div id="eduContainer"></div>
+                <button onclick="addEdu()" style="width:100%; justify-content:center; border: 1px dashed #cbd5e1; background:transparent;">+ إضافة تعليم</button>
+
+                <!-- Skills -->
+                <div class="section-header">المهارات</div>
+                <div class="form-group">
+                    <input type="text" id="skillInput" placeholder="أضف مهارة ثم اضغط Enter" onkeydown="handleSkill(event)">
+                    <div id="skillsPreview" class="cv-skills" style="margin-top: 10px;"></div>
+                    <button class="micro-ai-btn" onclick="enhanceSkills()" style="margin-top:8px;"><i class="fa-solid fa-sparkles"></i> اقتراح مهارات</button>
+                </div>
+
+            </div>
+            
+            <!-- Footer Credit Added Here -->
+            <div class="dev-credit">
+                <div style="font-size: 0.9rem; color: #64748b;">
+                    <span style="font-weight: bold;">البرمجة والتطوير</span>: 
+                    <a href="https://www.facebook.com/en.mohamed.nasr" target="_blank" class="dev-link">
+                        المهندس محمد حماد <i class="fa-solid fa-heart heart-beat"></i>
+                    </a>
+                </div>
+            </div>
+        </aside>
+
+        <!-- Preview Panel -->
+        <div class="preview-container">
+            <div id="resume-paper">
+                <!-- Content Rendered Here -->
+            </div>
+        </div>
+    </main>
+
+    <div id="toast"><i class="fa-solid fa-info-circle"></i> <span>رسالة النظام</span></div>
+
+    <script>
+        // --- Configuration ---
+        const GROQ_API_KEY = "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";
+        const MODEL_ID = 'llama-3.3-70b-versatile';
+
+        // --- State Management ---
+        const state = {
+            lang: 'ar',
+            skills: [],
+            experience: [],
+            education: [],
+            photo: null
+        };
+
+        const translations = {
+            ar: {
+                fullName: 'الاسم الكامل', jobTitle: 'المسمى الوظيفي', email: 'البريد الإلكتروني',
+                phone: 'رقم الهاتف', location: 'العنوان', summary: 'الملخص المهني',
+                experience: 'الخبرات', education: 'التعليم', skills: 'المهارات',
+                expTitle: 'المسمى الوظيفي', company: 'الشركة', date: 'التاريخ',
+                expDesc: 'التفاصيل والإنجازات...', degree: 'الدرجة العلمية', school: 'المدرسة / الجامعة'
+            },
+            en: {
+                fullName: 'Full Name', jobTitle: 'Job Title', email: 'Email',
+                phone: 'Phone', location: 'Location', summary: 'Professional Summary',
+                experience: 'Experience', education: 'Education', skills: 'Skills',
+                expTitle: 'Job Title', company: 'Company', date: 'Date',
+                expDesc: 'Details & Achievements...', degree: 'Degree', school: 'School / University'
+            }
+        };
+
+        // --- Init ---
+        function init() {
+            addExp(); addEdu();
+            render();
+        }
+
+        // --- Translation Logic (Fixed for Names/Companies) ---
+        function toggleLanguageAndTranslate() {
+            const targetLang = state.lang === 'ar' ? 'en' : 'ar';
+            const langName = targetLang === 'ar' ? "العربية" : "الإنجليزية";
+            if (confirm(`هل تريد ترجمة السيرة الذاتية كاملة بالكامل إلى ${langName}؟\nسيتم ترجمة الاسم، أسماء الشركات، والجامعات للتأكد من خلوها من كلمات باللغة الأخرى.`)) {
+                translateFullCV(targetLang);
+            } else {
+                state.lang = targetLang;
+                updateUI();
+                render();
+            }
+        }
+
+        function updateUI() {
+            document.documentElement.dir = state.lang === 'ar' ? 'rtl' : 'ltr';
+            document.documentElement.lang = state.lang;
+            document.getElementById('langText').innerText = state.lang === 'ar' ? 'English' : 'العربية';
+            renderExpForm();
+            renderEduForm();
+        }
+
+        async function translateFullCV(targetLang) {
+            showToast('جاري الترجمة الكاملة...', 'success');
+            const btn = document.querySelector('.btn-ghost i.fa-globe');
+            if(btn) btn.className = "fa-solid fa-spinner fa-spin";
+
+            const currentData = {
+                fullName: document.getElementById('fullName').value,
+                jobTitle: document.getElementById('jobTitle').value,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                location: document.getElementById('location').value,
+                summary: document.getElementById('summary').value,
+                experience: state.experience.map(e => ({ title: e.title, company: e.company, date: e.date, desc: e.desc })),
+                education: state.education.map(e => ({ degree: e.degree, school: e.school, date: e.date })),
+                skills: state.skills
+            };
+
+            const langStr = targetLang === 'ar' ? 'Arabic' : 'English';
+
+            const prompt = `Translate following Resume Data to ${langStr}. 
+            STRICT RULES:
+            1. Translate EVERYTHING including Personal Name, Company Names, and University names to ${langStr}. Ensure 0 words remain in the previous language.
+            2. Keep the JSON structure exact.
+            3. Maintain a professional tone.
+            
+            Data: ${JSON.stringify(currentData)}`;
+
+            try {
+                const res = await fetchGroq(prompt);
+                const content = JSON.parse(res.choices[0].message.content);
+
+                document.getElementById('fullName').value = content.fullName || currentData.fullName;
+                document.getElementById('jobTitle').value = content.jobTitle || currentData.jobTitle;
+                document.getElementById('email').value = content.email || currentData.email;
+                document.getElementById('phone').value = content.phone || currentData.phone;
+                document.getElementById('location').value = content.location || currentData.location;
+                document.getElementById('summary').value = content.summary || currentData.summary;
+                
+                if(content.experience) {
+                    content.experience.forEach((transExp, idx) => {
+                        if (state.experience[idx]) {
+                            state.experience[idx].title = transExp.title;
+                            state.experience[idx].company = transExp.company; // Fix Company Name
+                            state.experience[idx].desc = transExp.desc;
+                            state.experience[idx].date = transExp.date;
+                        }
+                    });
+                    renderExpForm();
+                }
+
+                if(content.education) {
+                    content.education.forEach((transEdu, idx) => {
+                        if (state.education[idx]) {
+                            state.education[idx].degree = transEdu.degree;
+                            state.education[idx].school = transEdu.school; // Fix School Name
+                            state.education[idx].date = transEdu.date;
+                        }
+                    });
+                    renderEduForm();
+                }
+
+                if(content.skills) {
+                    state.skills = content.skills || [];
+                    renderSkills();
+                }
+
+                state.lang = targetLang;
+                updateUI();
+                render();
+                showToast('تمت الترجمة الكاملة بنجاح');
+
+            } catch (err) {
+                console.error(err);
+                showToast('فشلت الترجمة: ' + err.message, 'error');
+            } finally {
+                if(btn) btn.className = "fa-solid fa-globe";
+            }
+        }
+
+        function showToast(msg, type = 'success') {
+            const el = document.getElementById('toast');
+            el.innerHTML = type === 'error' ? `<i class="fa-solid fa-circle-xmark"></i> ${msg}` : `<i class="fa-solid fa-check-circle"></i> ${msg}`;
+            el.className = type;
+            el.classList.add('show');
+            setTimeout(() => el.classList.remove('show'), 4000);
+        }
+
+        function updatePhoto(input) {
+            if (input.files && input.files[0]) {
+                const reader = new FileReader();
+                reader.onload = (e) => { state.photo = e.target.result; render(); };
+                reader.readAsDataURL(input.files[0]);
+            }
+        }
+
+        function handleSkill(e) {
+            if (e.key === 'Enter') {
+                e.preventDefault();
+                const val = e.target.value.trim();
+                if (val && !state.skills.includes(val)) {
+                    state.skills.push(val);
+                    e.target.value = '';
+                    renderSkills();
+                    render();
+                }
+            }
+        }
+
+        function renderSkills() {
+            const div = document.getElementById('skillsPreview');
+            div.innerHTML = '';
+            state.skills.forEach((s, i) => {
+                const tag = document.createElement('span');
+                tag.className = 'skill-pill';
+                tag.innerHTML = `${s} <i class="fa-solid fa-xmark" style="cursor:pointer; margin-left:6px;" onclick="removeSkill(${i})"></i>`;
+                div.appendChild(tag);
+            });
+        }
+
+        function removeSkill(i) {
+            state.skills.splice(i, 1);
+            renderSkills();
+            render();
+        }
+
+        // --- Repeater Logic ---
+        function addExp(data = {}) {
+            const id = Date.now() + Math.random();
+            state.experience.push({ id, title: data.title || '', company: data.company || '', date: data.date || '', desc: data.desc || '' });
+            renderExpForm();
+            render();
+        }
+
+        function removeExp(id) {
+            state.experience = state.experience.filter(x => x.id !== id);
+            renderExpForm();
+            render();
+        }
+
+        function updateExp(id, field, val) {
+            const item = state.experience.find(x => x.id === id);
+            if (item) item[field] = val;
+            render();
+        }
+
+        function renderExpForm() {
+            const con = document.getElementById('expContainer');
+            const t = translations[state.lang];
+            con.innerHTML = '';
+            state.experience.forEach(e => {
+                const el = document.createElement('div');
+                el.className = 'card';
+                el.innerHTML = `
+                    <button class="remove-card" onclick="removeExp(${e.id})"><i class="fa-solid fa-trash"></i></button>
+                    <input placeholder="${t.expTitle}" value="${e.title}" oninput="updateExp(${e.id}, 'title', this.value)" style="margin-bottom:8px; font-weight:600;">
+                    <div style="display:flex; gap:10px; margin-bottom:8px;">
+                        <input placeholder="${t.company}" value="${e.company}" oninput="updateExp(${e.id}, 'company', this.value)">
+                        <input placeholder="${t.date}" value="${e.date}" oninput="updateExp(${e.id}, 'date', this.value)" style="width:110px;">
+                    </div>
+                    <textarea placeholder="${t.expDesc}" oninput="updateExp(${e.id}, 'desc', this.value)" style="min-height:90px;" id="exp-desc-${e.id}">${e.desc}</textarea>
+                    <button class="micro-ai-btn" onclick="enhanceField('exp-desc-${e.id}', 'Job Description', 'Title: '+e.title)"><i class="fa-solid fa-sparkles"></i> تحسين النص</button>
+                `;
+                con.appendChild(el);
+            });
+        }
+
+        function addEdu(data = {}) {
+            const id = Date.now() + Math.random();
+            state.education.push({ id, degree: data.degree || '', school: data.school || '', date: data.date || '' });
+            renderEduForm();
+            render();
+        }
+
+        function removeEdu(id) {
+            state.education = state.education.filter(x => x.id !== id);
+            renderEduForm();
+            render();
+        }
+
+        function updateEdu(id, field, val) {
+            const item = state.education.find(x => x.id === id);
+            if (item) item[field] = val;
+            render();
+        }
+
+        function renderEduForm() {
+            const con = document.getElementById('eduContainer');
+            const t = translations[state.lang];
+            con.innerHTML = '';
+            state.education.forEach(e => {
+                const el = document.createElement('div');
+                el.className = 'card';
+                el.innerHTML = `
+                    <button class="remove-card" onclick="removeEdu(${e.id})"><i class="fa-solid fa-trash"></i></button>
+                    <input placeholder="${t.degree}" value="${e.degree}" oninput="updateEdu(${e.id}, 'degree', this.value)" style="margin-bottom:8px; font-weight:600;">
+                    <div style="display:flex; gap:10px;">
+                        <input placeholder="${t.school}" value="${e.school}" oninput="updateEdu(${e.id}, 'school', this.value)">
+                        <input placeholder="${t.date}" value="${e.date}" oninput="updateEdu(${e.id}, 'date', this.value)" style="width:110px;">
+                    </div>
+                `;
+                con.appendChild(el);
+            });
+        }
+
+        // --- AI Helper ---
+        async function fetchGroq(prompt) {
+            const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'Authorization': `Bearer ${GROQ_API_KEY}`
+                },
+                body: JSON.stringify({
+                    model: MODEL_ID,
+                    messages: [
+                        { role: "system", content: "You are a professional Resume Writer and Translator." },
+                        { role: "user", content: prompt }
+                    ],
+                    temperature: 0.7,
+                    response_format: { type: "json_object" }
+                })
+            });
+            if (!res.ok) throw new Error(`API Error: ${res.status}`);
+            return await res.json();
+        }
+
+        async function enhanceField(fieldId, context, extraInfo = "") {
+            const el = document.getElementById(fieldId);
+            if (!el || !el.value.trim()) return;
+            
+            const btn = el.nextElementSibling;
+            const oldHTML = btn.innerHTML;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> تحسين...`;
+
+            const jobDesc = document.getElementById('jobDesc').value;
+            const langStr = state.lang === 'ar' ? 'Arabic' : 'English';
+            const prompt = `Context: ${context}. ${extraInfo}. Job Description: ${jobDesc}.
+            Rewrite the following text in ${langStr} to be ATS friendly and professional.
+            Text: "${el.value}"
+            Return JSON: { "improved": "..." }`;
+
+            try {
+                const res = await fetchGroq(prompt);
+                const content = JSON.parse(res.choices[0].message.content);
+                el.value = content.improved;
+                render();
+                showToast('تم التحسين');
+            } catch (err) { showToast('فشل التحسين', 'error'); }
+            finally { btn.innerHTML = oldHTML; }
+        }
+
+        async function enhanceSkills() {
+            const jobDesc = document.getElementById('jobDesc').value;
+            const btn = document.querySelector('.micro-ai-btn[onclick="enhanceSkills()"]');
+            const oldHTML = btn.innerHTML;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> اقتراح...`;
+
+            const langStr = state.lang === 'ar' ? 'Arabic' : 'English';
+            const prompt = `Extract top 8-10 hard skills from Job Description. Language: ${langStr}.
+            JD: "${jobDesc}"
+            Return JSON: { "skills": ["..."] }`;
+
+            try {
+                const res = await fetchGroq(prompt);
+                const content = JSON.parse(res.choices[0].message.content);
+                state.skills = [...new Set([...state.skills, ...content.skills])];
+                renderSkills();
+                render();
+                showToast('تمت الإضافة');
+            } catch (err) { showToast('فشل الاقتراح', 'error'); }
+            finally { btn.innerHTML = oldHTML; }
+        }
+
+        async function runFullAI() {
+            const jobDesc = document.getElementById('jobDesc').value.trim();
+            if (!jobDesc) { showToast('أدخل وصف الوظيفة أولاً', 'error'); return; }
+            
+            const btn = document.querySelector('.btn-ai');
+            const oldText = btn.innerHTML;
+            btn.innerHTML = `<i class="fa-solid fa-spinner fa-spin"></i> تحسين...`;
+            btn.disabled = true;
+
+            const langStr = state.lang === 'ar' ? 'Arabic' : 'English';
+            const currentData = {
+                summary: document.getElementById('summary').value,
+                experience: state.experience.filter(e=>e.title).map(e => ({ title: e.title, desc: e.desc }))
+            };
+
+            const prompt = `Rewrite Resume based on JD. Language: ${langStr}.
+            JD: ${jobDesc}. Data: ${JSON.stringify(currentData)}.
+            Return JSON: { "summary": "...", "experience": [{"title": "...", "desc": "..."}] }`;
+
+            try {
+                const res = await fetchGroq(prompt);
+                const content = JSON.parse(res.choices[0].message.content);
+                document.getElementById('summary').value = content.summary;
+                content.experience.forEach((aiItem, idx) => {
+                    if(state.experience[idx]) state.experience[idx].desc = aiItem.desc;
+                });
+                renderExpForm();
+                render();
+                showToast('تم التحسين الشامل');
+            } catch (err) { showToast('فشل الاتصال', 'error'); }
+            finally { 
+                btn.innerHTML = oldText; 
+                btn.disabled = false; 
+            }
+        }
+
+        // --- Rendering & Formatting ---
+        function formatText(text) {
+            if (!text) return '';
+            const lines = text.split('\n').filter(l => l.trim());
+            if (lines.length > 1 && (text.includes('•') || text.includes('-'))) {
+                return `<ul>${lines.map(l => `<li>${l.replace(/^[•\-]\s*/, '')}</li>`).join('')}</ul>`;
+            }
+            return text.replace(/\n/g, '<br>');
+        }
+
+        function getKeywords() {
+            const text = document.getElementById('jobDesc').value.toLowerCase();
+            if (!text) return [];
+            const words = text.replace(/[^\w\s\u0600-\u06FF]/g, '').split(/\s+/).filter(w => w.length > 3);
+            const freq = {};
+            words.forEach(w => freq[w] = (freq[w] || 0) + 1);
+            return Object.keys(freq).sort((a,b) => freq[b] - freq[a]).slice(0, 10);
+        }
+
+        function highlightText(text, keywords) {
+            if (!text) return '';
+            let html = text;
+            keywords.forEach(k => {
+                const reg = new RegExp(`(${k})`, 'gi');
+                html = html.replace(reg, '<span class="ats-highlight">$1</span>');
+            });
+            return html;
+        }
+
+        function render() {
+            const keywords = getKeywords();
+            const data = {
+                name: document.getElementById('fullName').value || translations[state.lang].fullName,
+                title: document.getElementById('jobTitle').value || translations[state.lang].jobTitle,
+                email: document.getElementById('email').value,
+                phone: document.getElementById('phone').value,
+                loc: document.getElementById('location').value,
+                summary: document.getElementById('summary').value
+            };
+
+            const photoSrc = state.photo || `https://ui-avatars.com/api/?name=${encodeURIComponent(data.name)}&background=random&color=fff&size=128`;
+
+            const lbl = {
+                sum: translations[state.lang].summary,
+                exp: translations[state.lang].experience,
+                edu: translations[state.lang].education,
+                skl: translations[state.lang].skills
+            };
+
+            let html = `
+                <div class="cv-header">
+                    <img src="${photoSrc}" class="cv-photo">
+                    <div style="flex:1">
+                        <div class="cv-name">${data.name}</div>
+                        <div class="cv-title">${highlightText(data.title, keywords)}</div>
+                        <div class="cv-meta">
+                            ${data.email ? `<span><i class="fa-solid fa-envelope"></i> ${data.email}</span>` : ''}
+                            ${data.phone ? `<span><i class="fa-solid fa-phone"></i> ${data.phone}</span>` : ''}
+                            ${data.loc ? `<span><i class="fa-solid fa-location-dot"></i> ${data.loc}</span>` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            if (data.summary) {
+                html += `<div class="cv-block"><div class="cv-block-title">${lbl.sum}</div><div class="cv-text">${highlightText(formatText(data.summary), keywords)}</div></div>`;
+            }
+
+            if (state.experience.some(e => e.title)) {
+                html += `<div class="cv-block"><div class="cv-block-title">${lbl.exp}</div>`;
+                state.experience.forEach(e => {
+                    if (!e.title) return;
+                    html += `
+                        <div class="cv-entry">
+                            <div class="cv-entry-head"><span>${e.title}</span><span>${e.date}</span></div>
+                            <div class="cv-entry-sub"><span>${e.company}</span></div>
+                            <div class="cv-text">${highlightText(formatText(e.desc), keywords)}</div>
+                        </div>`;
+                });
+                html += `</div>`;
+            }
+
+            if (state.education.some(e => e.degree)) {
+                html += `<div class="cv-block"><div class="cv-block-title">${lbl.edu}</div>`;
+                state.education.forEach(e => {
+                    if (!e.degree) return;
+                    html += `
+                        <div class="cv-entry">
+                            <div class="cv-entry-head"><span>${e.degree}</span><span>${e.date}</span></div>
+                            <div class="cv-entry-sub"><span>${e.school}</span></div>
+                        </div>`;
+                });
+                html += `</div>`;
+            }
+
+            if (state.skills.length) {
+                html += `<div class="cv-block"><div class="cv-block-title">${lbl.skl}</div><div class="cv-skills">`;
+                state.skills.forEach(s => {
+                    const isMatch = keywords.some(k => k.toLowerCase() === s.toLowerCase());
+                    html += `<span class="skill-pill" style="${isMatch ? 'background:#ecfdf5; border-color:#6ee7b7; color:#059669' : ''}">${s}</span>`;
+                });
+                html += `</div></div>`;
+            }
+
+            document.getElementById('resume-paper').innerHTML = html;
+        }
+
+        function exportPDF() {
+            window.print();
+        }
+
+        function loadDemo() {
+            const isAr = state.lang === 'ar';
+            document.getElementById('fullName').value = isAr ? 'أحمد محمد' : 'Ahmed Mohammed';
+            document.getElementById('jobTitle').value = 'Senior Software Engineer';
+            document.getElementById('email').value = 'ahmed@example.com';
+            document.getElementById('phone').value = '+966 50 123 4567';
+            document.getElementById('location').value = 'Riyadh, Saudi Arabia';
+            document.getElementById('summary').value = isAr ? 
+                'مهندس برمجيات ذو خبرة في تطوير تطبيقات الويب باستخدام React و Node.js. متخصص في تحسين الأداء والأمان.' : 
+                'Software Engineer with experience in developing web applications using React and Node.js. Specialized in performance optimization and security.';
+            
+            document.getElementById('jobDesc').value = isAr ? 
+                'نبحث عن مهندس برمجيات خبير في JavaScript و React و AWS.' : 
+                'We are looking for a Senior Software Engineer expert in JavaScript, React, and AWS.';
+
+            state.skills = isAr ? ['JavaScript', 'React', 'Node.js', 'AWS', 'Python'] : ['JavaScript', 'React', 'Node.js', 'AWS', 'Python'];
+            renderSkills();
+            
+            addExp({
+                title: 'Senior Developer',
+                company: 'Tech Solutions',
+                date: '2020 - Present',
+                desc: isAr ? '• قاد فريقاً من 5 مطورين.\n• زادت سرعة الموقع بنسبة 30%.' : '• Led a team of 5 developers.\n• Increased site speed by 30%.'
+            });
+            
+            addEdu({ degree: 'BSc Computer Science', school: 'King Saud University', date: '2019' });
+            render();
+            showToast('تم تحميل البيانات التجريبية');
+        }
+
+        window.addEventListener('DOMContentLoaded', init);
+    </script>
+</body>
+</html>
